@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OAS Generator - Spring Boot Application Generator</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-code"></i>
+                    <h1>OAS Generator</h1>
+                </div>
+                <p class="tagline">Generate Spring Boot applications from OpenAPI specifications using AI</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="container">
+                <!-- Generation Form -->
+                <div class="generation-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-magic"></i> Generate Application</h2>
+                        <p>Upload your OpenAPI 3.0 specification and generate a complete Spring Boot application</p>
+                    </div>
+
+                    <form id="generationForm" class="generation-form">
+                        <div class="form-group">
+                            <label for="openApiSpec">
+                                <i class="fas fa-file-code"></i> OpenAPI Specification
+                            </label>
+                            <div class="file-upload-area" id="fileUploadArea">
+                                <div class="upload-content">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <p>Drop your OpenAPI YAML/JSON file here or click to browse</p>
+                                    <span class="file-info" id="fileInfo"></span>
+                                </div>
+                                <input type="file" id="openApiFile" accept=".yaml,.yml,.json" hidden>
+                                <textarea id="openApiSpec" placeholder="Or paste your OpenAPI specification here..." rows="10"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="applicationName">
+                                    <i class="fas fa-project-diagram"></i> Application Name
+                                </label>
+                                <input type="text" id="applicationName" value="GeneratedApplication" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="basePackage">
+                                    <i class="fas fa-folder"></i> Base Package
+                                </label>
+                                <input type="text" id="basePackage" value="com.example.generated" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="version">
+                                    <i class="fas fa-tag"></i> Version
+                                </label>
+                                <input type="text" id="version" value="1.0.0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="llmProvider">
+                                    <i class="fas fa-robot"></i> LLM Provider
+                                </label>
+                                <select id="llmProvider">
+                                    <option value="ollama">Ollama (Local)</option>
+                                    <option value="azure">Azure OpenAI</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary" id="generateBtn">
+                                <i class="fas fa-cogs"></i> Generate Application
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="previewBtn">
+                                <i class="fas fa-eye"></i> Preview
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Preview Section -->
+                <div class="preview-section" id="previewSection" style="display: none;">
+                    <div class="preview-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-eye"></i> Generated Code Preview</h3>
+                            <button class="btn btn-sm btn-outline" id="closePreview">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="preview-content">
+                            <div class="preview-tabs">
+                                <button class="tab-btn active" data-tab="pom">pom.xml</button>
+                                <button class="tab-btn" data-tab="main">Main Class</button>
+                                <button class="tab-btn" data-tab="controllers">Controllers</button>
+                                <button class="tab-btn" data-tab="models">Models</button>
+                            </div>
+                            <div class="tab-content">
+                                <div class="tab-pane active" id="pom-tab">
+                                    <pre><code id="pom-content"></code></pre>
+                                </div>
+                                <div class="tab-pane" id="main-tab">
+                                    <pre><code id="main-content"></code></pre>
+                                </div>
+                                <div class="tab-pane" id="controllers-tab">
+                                    <pre><code id="controllers-content"></code></pre>
+                                </div>
+                                <div class="tab-pane" id="models-tab">
+                                    <pre><code id="models-content"></code></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status Section -->
+                <div class="status-section" id="statusSection" style="display: none;">
+                    <div class="status-card">
+                        <div class="status-content">
+                            <div class="spinner" id="spinner"></div>
+                            <h3 id="statusTitle">Generating Application...</h3>
+                            <p id="statusMessage">Please wait while we generate your Spring Boot application using AI.</p>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div class="results-section" id="resultsSection" style="display: none;">
+                    <div class="results-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-check-circle"></i> Generation Complete!</h3>
+                        </div>
+                        <div class="results-content">
+                            <div class="success-message">
+                                <i class="fas fa-download"></i>
+                                <h4>Your Spring Boot application is ready!</h4>
+                                <p>Click the download button below to get your generated application as a ZIP file.</p>
+                            </div>
+                            <div class="download-actions">
+                                <button class="btn btn-success" id="downloadBtn">
+                                    <i class="fas fa-download"></i> Download ZIP
+                                </button>
+                                <button class="btn btn-outline" id="newGenerationBtn">
+                                    <i class="fas fa-plus"></i> Generate Another
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Error Section -->
+                <div class="error-section" id="errorSection" style="display: none;">
+                    <div class="error-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-exclamation-triangle"></i> Generation Failed</h3>
+                        </div>
+                        <div class="error-content">
+                            <p id="errorMessage"></p>
+                            <button class="btn btn-outline" id="retryBtn">
+                                <i class="fas fa-redo"></i> Try Again
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="container">
+                <p>&copy; 2024 OAS Generator. Built with Spring Boot and LangChain4j.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>
